@@ -2,6 +2,7 @@
 
 Dashboard gempa yang membaca data dari Supabase (Session Pooler) dengan role hanya-baca.
 """
+import math
 import os
 from contextlib import closing
 from datetime import timedelta
@@ -167,11 +168,21 @@ def tab_region(df):
     st.dataframe(stats, width="stretch", hide_index=True)
 
 
+def map_view(df) -> dict:
+    """Pusatkan peta pada hasil filter; makin sempit sebarannya, makin besar zoom-nya."""
+    span = max(df["longitude"].max() - df["longitude"].min(), 2 * (df["latitude"].max() - df["latitude"].min()), 2)
+    if span > 180:
+        return {"center": {"lat": 20, "lon": 0}, "zoom": 0.8}
+    return {"center": {"lat": (df["latitude"].max() + df["latitude"].min()) / 2,
+                       "lon": (df["longitude"].max() + df["longitude"].min()) / 2},
+            "zoom": min(math.log2(360 / span) + 0.6, 8)}
+
+
 def tab_map(df):
     points = df.assign(ukuran=df["magnitude"].clip(lower=0.5) ** 2, waktu=df["event_time_utc"].dt.strftime("%Y-%m-%d %H:%M:%S UTC"))
     fig = px.scatter_map(points, lat="latitude", lon="longitude", color="depth_category", size="ukuran", size_max=18,
                          color_discrete_map=DEPTH_COLORS, category_orders={"depth_category": list(DEPTH_COLORS)},
-                         hover_name="place", zoom=1, map_style="carto-positron", opacity=0.65,
+                         hover_name="place", **map_view(points), map_style="carto-positron", opacity=0.65,
                          title="Peta episentrum (ukuran = magnitudo, warna = kategori kedalaman)",
                          hover_data={"magnitude": True, "depth_km": True, "waktu": True, "ukuran": False,
                                      "latitude": False, "longitude": False})

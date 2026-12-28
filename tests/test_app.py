@@ -31,6 +31,13 @@ def test_combined_filters_only_narrow(app):
     assert total > usa > usa_light > shown(app) > 0
 
 
+def test_date_filter_limits_time_series(app):
+    total, (first, last) = shown(app), app.date_input(key="f_dates").value
+    app.date_input(key="f_dates").set_value((first, first)).run()
+    assert not app.exception
+    assert 0 < shown(app) < total and str(first) in app.caption[0].value
+
+
 def test_impossible_filter_shows_message_not_crash(app):
     app.slider(key="f_mag").set_value((9.9, 10.0)).run()
     assert not app.exception and "Tidak ada event" in app.warning[0].value
