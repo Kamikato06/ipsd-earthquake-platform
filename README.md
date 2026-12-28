@@ -2,6 +2,8 @@
 
 Final Project Infrastruktur dan Platform Sains Data (IPSD). Pipeline mengambil event gempa USGS untuk satu window UTC, memvalidasinya di PySpark, menyimpannya di Supabase PostgreSQL, lalu menampilkannya di Streamlit.
 
+**Dashboard:** https://ipsd-gempa-utc.streamlit.app
+
 ```
 USGS API --HTTPS--> Ingestion harian --> PySpark (quality gate, enrichment, agregasi)
         --> Session Pooler (TLS, 5432) --> Supabase PostgreSQL --> Streamlit Cloud
